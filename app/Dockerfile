@@ -10,7 +10,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY main.py .
-RUN chown -R appuser:appuser /app
+RUN chmod 0755 /app && chmod 0644 /app/requirements.txt /app/main.py
 
 USER appuser
 EXPOSE 8000

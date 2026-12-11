@@ -20,7 +20,7 @@ restore_forced() {
     read -r had_check rls force < "$TMP_DIR/forced_state"
     local sql="UPDATE admin_view_settings SET setting_value = 'own_org' WHERE setting_key = 'org_admin_view_scope';"
     if [[ "$had_check" == "1" ]]; then
-      sql="${sql} ALTER TABLE admin_view_settings ADD CONSTRAINT org_admin_scope_must_be_own_org CHECK (setting_key <> 'org_admin_view_scope' OR setting_value = 'own_org');"
+      sql="${sql} ALTER TABLE admin_view_settings DROP CONSTRAINT IF EXISTS org_admin_scope_must_be_own_org; ALTER TABLE admin_view_settings ADD CONSTRAINT org_admin_scope_must_be_own_org CHECK (setting_key <> 'org_admin_view_scope' OR setting_value = 'own_org');"
     fi
     if [[ "$rls" == "t" ]]; then
       sql="${sql} ALTER TABLE coverage_contracts ENABLE ROW LEVEL SECURITY;"
@@ -37,6 +37,8 @@ cleanup() {
   rm -rf "$TMP_DIR"
 }
 trap cleanup EXIT
+trap 'cleanup; exit 130' INT
+trap 'cleanup; exit 143' TERM
 
 # 認証付き GET。ステータスコードを標準出力に返し、本文を $TMP_DIR/<name>.json、ヘッダを <name>.hdr に保存する
 get_auth() {
